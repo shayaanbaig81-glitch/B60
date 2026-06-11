@@ -1,0 +1,972 @@
+<!html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>B60 Burgers – Oud Metha, Dubai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=VT323&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --red:    #E8001D;
+      --yellow: #FFD600;
+      --cream:  #FFF5DC;
+      --dark:   #1A0A00;
+      --teal:   #00B8A0;
+      --pink:   #FF4FA1;
+      --scanline-gap: 4px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--dark);
+      color: var(--cream);
+      font-family: 'Oswald', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── SCANLINE overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9999;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent calc(var(--scanline-gap) - 1px),
+        rgba(0,0,0,.13) calc(var(--scanline-gap) - 1px),
+        rgba(0,0,0,.13) var(--scanline-gap)
+      );
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      height: 60px;
+      background: var(--red);
+      border-bottom: 4px solid var(--yellow);
+      box-shadow: 0 4px 20px rgba(0,0,0,.6);
+    }
+    .nav-logo {
+      font-family: 'Bangers', cursive;
+      font-size: 2.2rem;
+      letter-spacing: 4px;
+      color: var(--yellow);
+      text-shadow: 3px 3px 0 var(--dark);
+    }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'VT323', monospace;
+      font-size: 1.35rem;
+      color: var(--cream);
+      text-decoration: none;
+      letter-spacing: 2px;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--yellow); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      overflow: hidden;
+      padding-top: 60px;
+      background: radial-gradient(ellipse at 50% 40%, #3a1200 0%, var(--dark) 70%);
+    }
+
+    /* checkerboard floor */
+    #hero::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 220px;
+      background:
+        repeating-conic-gradient(#2a0800 0% 25%, #1a0a00 0% 50%)
+        0 0 / 60px 60px;
+      mask-image: linear-gradient(to top, black 30%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, black 30%, transparent 100%);
+      opacity: .7;
+    }
+
+    .neon-title {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(5rem, 15vw, 11rem);
+      letter-spacing: 10px;
+      line-height: 1;
+      color: var(--yellow);
+      text-shadow:
+        0 0 10px var(--yellow),
+        0 0 30px var(--yellow),
+        0 0 60px #ff9900,
+        4px 4px 0 var(--red),
+        8px 8px 0 #8B0000;
+      animation: neonFlicker 5s infinite;
+      z-index: 2;
+    }
+    @keyframes neonFlicker {
+      0%,19%,21%,23%,25%,54%,56%,100% {
+        text-shadow:
+          0 0 10px var(--yellow),
+          0 0 30px var(--yellow),
+          0 0 60px #ff9900,
+          4px 4px 0 var(--red),
+          8px 8px 0 #8B0000;
+      }
+      20%,24%,55% {
+        text-shadow: none;
+      }
+    }
+
+    .hero-sub {
+      font-family: 'VT323', monospace;
+      font-size: clamp(1.1rem, 3vw, 1.7rem);
+      letter-spacing: 4px;
+      color: var(--teal);
+      margin-top: .5rem;
+      text-shadow: 0 0 8px var(--teal);
+      z-index: 2;
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    .hero-tagline {
+      font-family: 'Permanent Marker', cursive;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      color: var(--pink);
+      margin-top: 1rem;
+      z-index: 2;
+      text-align: center;
+      padding: 0 1rem;
+      text-shadow: 2px 2px 0 var(--dark);
+    }
+
+    .cta-btn {
+      margin-top: 2.5rem;
+      z-index: 2;
+      padding: .9rem 3rem;
+      background: var(--red);
+      color: var(--yellow);
+      font-family: 'Bangers', cursive;
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+      border: 3px solid var(--yellow);
+      cursor: pointer;
+      text-decoration: none;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      box-shadow: 6px 6px 0 var(--yellow);
+      transition: transform .1s, box-shadow .1s;
+      display: inline-block;
+    }
+    .cta-btn:hover {
+      transform: translate(3px,3px);
+      box-shadow: 3px 3px 0 var(--yellow);
+    }
+
+    /* floating stars */
+    .star-field { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--yellow);
+      animation: twinkle 3s infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 1; }
+      50%      { opacity: .2; }
+    }
+
+    /* ── 3D VIEWER SECTION ── */
+    #viewer {
+      padding: 5rem 2rem 4rem;
+      background: #0d0500;
+      position: relative;
+    }
+    .section-title {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      color: var(--yellow);
+      text-align: center;
+      letter-spacing: 6px;
+      text-shadow: 3px 3px 0 var(--red);
+      margin-bottom: .3rem;
+    }
+    .section-sub {
+      font-family: 'VT323', monospace;
+      color: var(--teal);
+      text-align: center;
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      margin-bottom: 2.5rem;
+    }
+
+    .burger-tabs {
+      display: flex; justify-content: center; gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .burger-tab {
+      padding: .5rem 1.4rem;
+      background: transparent;
+      color: var(--cream);
+      border: 2px solid var(--yellow);
+      font-family: 'VT323', monospace;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .burger-tab.active, .burger-tab:hover {
+      background: var(--yellow);
+      color: var(--dark);
+    }
+
+    .viewer-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    #burger-canvas {
+      border: 3px solid var(--yellow);
+      box-shadow: 0 0 30px rgba(255,214,0,.25), 0 0 60px rgba(255,0,40,.15);
+      background: radial-gradient(ellipse at center, #2a1200, #0d0500);
+      cursor: grab;
+    }
+    #burger-canvas:active { cursor: grabbing; }
+
+    .burger-info {
+      max-width: 320px;
+      flex: 1;
+    }
+    .burger-info h3 {
+      font-family: 'Bangers', cursive;
+      font-size: 2.8rem;
+      color: var(--yellow);
+      letter-spacing: 4px;
+      text-shadow: 2px 2px 0 var(--red);
+    }
+    .burger-price {
+      font-family: 'Bangers', cursive;
+      font-size: 3.5rem;
+      color: var(--red);
+      text-shadow: 2px 2px 0 var(--yellow), 0 0 20px var(--red);
+      line-height: 1;
+      margin: .3rem 0;
+    }
+    .burger-desc {
+      font-family: 'VT323', monospace;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      color: var(--cream);
+      opacity: .85;
+      letter-spacing: 1px;
+    }
+    .burger-badge {
+      display: inline-block;
+      margin-top: .8rem;
+      padding: .2rem .8rem;
+      background: var(--teal);
+      color: var(--dark);
+      font-family: 'VT323', monospace;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    .drag-hint {
+      text-align: center;
+      font-family: 'VT323', monospace;
+      color: var(--teal);
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      margin-top: .8rem;
+      opacity: .7;
+      animation: blink 1.5s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── MENU SECTION ── */
+    #menu {
+      padding: 5rem 2rem;
+      background: linear-gradient(180deg, #0d0500, #1a0800);
+      position: relative;
+      overflow: hidden;
+    }
+    /* retro diagonal stripe bg */
+    #menu::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 30px,
+        rgba(255,214,0,.03) 30px,
+        rgba(255,214,0,.03) 60px
+      );
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .menu-category {
+      grid-column: 1 / -1;
+      font-family: 'Bangers', cursive;
+      font-size: 2.2rem;
+      color: var(--red);
+      letter-spacing: 6px;
+      border-bottom: 2px solid var(--red);
+      padding-bottom: .4rem;
+      margin-top: 1.5rem;
+      text-shadow: 2px 2px 0 var(--yellow);
+    }
+
+    .menu-card {
+      background: rgba(255,255,255,.04);
+      border: 2px solid rgba(255,214,0,.3);
+      padding: 1.4rem;
+      position: relative;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+      overflow: hidden;
+    }
+    .menu-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: var(--red);
+    }
+    .menu-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--yellow);
+      box-shadow: 0 8px 30px rgba(255,214,0,.15);
+    }
+    .menu-card-emoji {
+      font-size: 2.2rem;
+      margin-bottom: .5rem;
+      display: block;
+    }
+    .menu-card-name {
+      font-family: 'Bangers', cursive;
+      font-size: 1.7rem;
+      color: var(--yellow);
+      letter-spacing: 3px;
+    }
+    .menu-card-desc {
+      font-family: 'VT323', monospace;
+      font-size: 1.05rem;
+      color: var(--cream);
+      opacity: .7;
+      margin: .3rem 0 .6rem;
+      line-height: 1.4;
+    }
+    .menu-card-price {
+      font-family: 'Bangers', cursive;
+      font-size: 1.6rem;
+      color: var(--red);
+      text-shadow: 1px 1px 0 var(--yellow);
+    }
+    .menu-card-tag {
+      position: absolute; top: 12px; right: 12px;
+      background: var(--pink);
+      color: var(--dark);
+      font-family: 'VT323', monospace;
+      font-size: .8rem;
+      padding: 2px 8px;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      overflow: hidden;
+      background: var(--red);
+      padding: .6rem 0;
+      border-top: 3px solid var(--yellow);
+      border-bottom: 3px solid var(--yellow);
+    }
+    .marquee-inner {
+      display: flex;
+      gap: 4rem;
+      white-space: nowrap;
+      animation: scroll 18s linear infinite;
+    }
+    .marquee-inner span {
+      font-family: 'Bangers', cursive;
+      font-size: 1.3rem;
+      color: var(--yellow);
+      letter-spacing: 3px;
+    }
+    .marquee-dot { color: var(--dark); }
+    @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── INFO / CONTACT ── */
+    #contact {
+      padding: 5rem 2rem;
+      background: #0d0500;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .info-card {
+      border: 2px solid var(--yellow);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      position: relative;
+    }
+    .info-card::after {
+      content: '';
+      position: absolute; inset: 4px;
+      border: 1px solid rgba(255,214,0,.2);
+      pointer-events: none;
+    }
+    .info-icon {
+      font-size: 2.5rem;
+      margin-bottom: .8rem;
+    }
+    .info-label {
+      font-family: 'VT323', monospace;
+      font-size: 1.1rem;
+      color: var(--teal);
+      letter-spacing: 3px;
+      margin-bottom: .4rem;
+    }
+    .info-value {
+      font-family: 'Bangers', cursive;
+      font-size: 1.6rem;
+      color: var(--cream);
+      letter-spacing: 2px;
+      line-height: 1.3;
+    }
+    .info-value a { color: var(--yellow); text-decoration: none; }
+    .info-value a:hover { color: var(--pink); }
+
+    /* map */
+    .map-wrap {
+      max-width: 900px;
+      margin: 2.5rem auto 0;
+      border: 3px solid var(--yellow);
+      overflow: hidden;
+    }
+    .map-wrap iframe { display: block; width: 100%; height: 300px; border: none; filter: invert(.85) hue-rotate(170deg); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: var(--dark);
+      border-top: 3px solid var(--red);
+      font-family: 'VT323', monospace;
+      color: var(--cream);
+      opacity: .5;
+      font-size: 1rem;
+      letter-spacing: 2px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      #burger-canvas { width: 300px !important; height: 300px !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">B60</div>
+  <ul class="nav-links">
+    <li><a href="#viewer">3D BURGERS</a></li>
+    <li><a href="#menu">MENU</a></li>
+    <li><a href="#contact">FIND US</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="star-field" id="stars"></div>
+  <h1 class="neon-title">B60</h1>
+  <p class="hero-sub">◈ OUD METHA · DUBAI · EST. 60'S SOUL ◈</p>
+  <p class="hero-tagline">Handcrafted smash burgers &amp; crispiest fried chicken in town</p>
+  <a class="cta-btn" href="#menu">SEE THE MENU</a>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner" id="marquee">
+    <span>🍔 SMASHED BEEF <span class="marquee-dot">★</span></span>
+    <span>🍗 CRISPY CHICKEN <span class="marquee-dot">★</span></span>
+    <span>🍟 LOADED FRIES <span class="marquee-dot">★</span></span>
+    <span>🍋 FRESH LEMONADE <span class="marquee-dot">★</span></span>
+    <span>💛 STARTING FROM 10 DHS <span class="marquee-dot">★</span></span>
+    <span>📍 OUD METHA, DUBAI <span class="marquee-dot">★</span></span>
+    <span>🕐 OPEN 1PM – 11PM <span class="marquee-dot">★</span></span>
+    <span>🍔 SMASHED BEEF <span class="marquee-dot">★</span></span>
+    <span>🍗 CRISPY CHICKEN <span class="marquee-dot">★</span></span>
+    <span>🍟 LOADED FRIES <span class="marquee-dot">★</span></span>
+    <span>🍋 FRESH LEMONADE <span class="marquee-dot">★</span></span>
+    <span>💛 STARTING FROM 10 DHS <span class="marquee-dot">★</span></span>
+    <span>📍 OUD METHA, DUBAI <span class="marquee-dot">★</span></span>
+    <span>🕐 OPEN 1PM – 11PM <span class="marquee-dot">★</span></span>
+  </div>
+</div>
+
+<!-- 3D VIEWER -->
+<section id="viewer">
+  <h2 class="section-title">SPIN THE BURGER</h2>
+  <p class="section-sub">[ DRAG TO ROTATE · SCROLL TO ZOOM ]</p>
+
+  <div class="burger-tabs" id="burgerTabs">
+    <button class="burger-tab active" data-idx="0">CLASSIC</button>
+    <button class="burger-tab" data-idx="1">FANCY</button>
+    <button class="burger-tab" data-idx="2">VEGAS</button>
+    <button class="burger-tab" data-idx="3">HOT CHICKEN</button>
+  </div>
+
+  <div class="viewer-wrap">
+    <div>
+      <canvas id="burger-canvas" width="400" height="400"></canvas>
+      <p class="drag-hint">▶ DRAG TO SPIN ◀</p>
+    </div>
+    <div class="burger-info" id="burgerInfo">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <h2 class="section-title">THE MENU</h2>
+  <p class="section-sub">[ ALL PRICES IN DHS · DINE IN &amp; TAKEAWAY ]</p>
+
+  <div class="menu-grid">
+    <div class="menu-category">🍗 CHICKEN</div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🍗</span>
+      <div class="menu-card-name">CLASSIC CHICKEN</div>
+      <div class="menu-card-desc">Fried Chicken · Lettuce · Special Sauce</div>
+      <div class="menu-card-price">10 DHS</div>
+      <div class="menu-card-tag">BEST VALUE</div>
+    </div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🌶️</span>
+      <div class="menu-card-name">HOT CHICKEN</div>
+      <div class="menu-card-desc">Hot Fried Chicken · Lettuce · Special Sauce · Jalapeño</div>
+      <div class="menu-card-price">15 DHS</div>
+      <div class="menu-card-tag">SPICY 🔥</div>
+    </div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🍖</span>
+      <div class="menu-card-name">FRIED CHICKEN</div>
+      <div class="menu-card-desc">2 Pieces of Fried Chicken</div>
+      <div class="menu-card-price">10 DHS</div>
+    </div>
+
+    <div class="menu-category">🥩 BEEF</div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🍔</span>
+      <div class="menu-card-name">CLASSIC BEEF</div>
+      <div class="menu-card-desc">Smashed Beef · Cheese · Pickle · Special Sauce</div>
+      <div class="menu-card-price">15 DHS</div>
+    </div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🍔</span>
+      <div class="menu-card-name">FANCY</div>
+      <div class="menu-card-desc">Smashed Beef · Cheese · Pickle · Special Sauce · Lettuce · Tomato · Bacon</div>
+      <div class="menu-card-price">20 DHS</div>
+      <div class="menu-card-tag">⭐ OUR SPECIAL</div>
+    </div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🎰</span>
+      <div class="menu-card-name">VEGAS</div>
+      <div class="menu-card-desc">The ultimate loaded beast — ask inside for the full experience</div>
+      <div class="menu-card-price">25 DHS</div>
+      <div class="menu-card-tag">GO BIG</div>
+    </div>
+
+    <div class="menu-category">🍟 SIDES &amp; DRINKS</div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🍟</span>
+      <div class="menu-card-name">JUST FRIES</div>
+      <div class="menu-card-desc">Classic crispy golden fries</div>
+      <div class="menu-card-price">5 DHS</div>
+    </div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🍋</span>
+      <div class="menu-card-name">LEMONADE</div>
+      <div class="menu-card-desc">Fresh-squeezed lemonade</div>
+      <div class="menu-card-price">3 DHS</div>
+    </div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🍌</span>
+      <div class="menu-card-name">BANANA SOFTIE</div>
+      <div class="menu-card-desc">Creamy banana soft-serve</div>
+      <div class="menu-card-price">2 DHS</div>
+    </div>
+
+    <div class="menu-card">
+      <span class="menu-card-emoji">🥤</span>
+      <div class="menu-card-name">COKE / SPRITE</div>
+      <div class="menu-card-desc">Ice-cold can</div>
+      <div class="menu-card-price">5 DHS</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2 class="section-title">FIND US</h2>
+  <p class="section-sub">[ OUD METHA · DUBAI · UAE ]</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-icon">📍</div>
+      <div class="info-label">ADDRESS</div>
+      <div class="info-value">Near Teapost, Central Building<br>Shop No. 26, Oud Metha<br>Dubai, UAE</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">🕐</div>
+      <div class="info-label">HOURS</div>
+      <div class="info-value">Opens 1 PM<br>Closes 11 PM<br>Every Day</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">📲</div>
+      <div class="info-label">FOLLOW US</div>
+      <div class="info-value">
+        <a href="https://www.instagram.com/b60_ae/" target="_blank">@b60_ae</a><br>
+        <a href="https://www.instagram.com/b60burgers/" target="_blank">@b60burgers</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="map-wrap">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d14435.682809396196!2d55.3102615!3d25.2395957!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f431d67bfeeaf%3A0x127779177bf1c5e9!2sB60%20burgers!5e0!3m2!1sen!2sin!4v1730279233492!5m2!1sen!2sin"
+      allowfullscreen="" loading="lazy">
+    </iframe>
+  </div>
+</section>
+
+<footer>© 2024 B60 BURGERS · OUD METHA, DUBAI · ALL RIGHTS RESERVED</footer>
+
+<script>
+// ─────────────────────────────────────────────
+//  STARS
+// ─────────────────────────────────────────────
+const starField = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 3 + 1;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    top:${Math.random()*100}%;
+    animation-delay:${Math.random()*4}s;
+    animation-duration:${Math.random()*3+2}s;
+    opacity:${Math.random()*.8+.2};
+  `;
+  starField.appendChild(s);
+}
+
+// ─────────────────────────────────────────────
+//  BURGER DATA
+// ─────────────────────────────────────────────
+const burgers = [
+  {
+    name: 'CLASSIC BEEF',
+    price: '15 DHS',
+    desc: 'Smashed Beef · Cheese · Pickle · Special Sauce',
+    badge: 'BEEF',
+    colors: { bun: 0xD4873A, patty: 0x6B2E0A, cheese: 0xFFCC00, lettuce: 0x3A8C2E, tomato: 0xCC2200, sesame: 0xFFE9A0 }
+  },
+  {
+    name: 'FANCY',
+    price: '20 DHS',
+    desc: 'Smashed Beef · Cheese · Pickle · Lettuce · Tomato · Bacon · Special Sauce',
+    badge: '⭐ OUR SPECIAL',
+    colors: { bun: 0xC8782A, patty: 0x5A2008, cheese: 0xFFAA00, lettuce: 0x2E7024, tomato: 0xBB1100, sesame: 0xFFDC80 }
+  },
+  {
+    name: 'VEGAS',
+    price: '25 DHS',
+    desc: 'The ultimate loaded sandwich. Go big or go home.',
+    badge: 'GO BIG',
+    colors: { bun: 0xB86A20, patty: 0x4A1800, cheese: 0xFF9900, lettuce: 0x257020, tomato: 0xAA0D00, sesame: 0xFFCF60 }
+  },
+  {
+    name: 'HOT CHICKEN',
+    price: '15 DHS',
+    desc: 'Hot Fried Chicken · Lettuce · Special Sauce · Jalapeño',
+    badge: '🔥 SPICY',
+    colors: { bun: 0xCC8833, patty: 0xDD5500, cheese: 0xFF6600, lettuce: 0x2A7030, tomato: 0x991100, sesame: 0xFFE0A0 }
+  }
+];
+
+let currentBurger = 0;
+
+function updateBurgerInfo(idx) {
+  const b = burgers[idx];
+  document.getElementById('burgerInfo').innerHTML = `
+    <h3>${b.name}</h3>
+    <div class="burger-price">${b.price}</div>
+    <div class="burger-desc">${b.desc}</div>
+    <div class="burger-badge">${b.badge}</div>
+  `;
+}
+updateBurgerInfo(0);
+
+// Tabs
+document.querySelectorAll('.burger-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.burger-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentBurger = +tab.dataset.idx;
+    updateBurgerInfo(currentBurger);
+    rebuildBurger(currentBurger);
+  });
+});
+
+// ─────────────────────────────────────────────
+//  THREE.JS 3D BURGER
+// ─────────────────────────────────────────────
+const canvas = document.getElementById('burger-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(400, 400);
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(0, 1.5, 7);
+camera.lookAt(0, 0, 0);
+
+// Lights
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+const dLight = new THREE.DirectionalLight(0xFFEE88, 1.2);
+dLight.position.set(4, 8, 5);
+dLight.castShadow = true;
+scene.add(dLight);
+const rimLight = new THREE.PointLight(0xFF3300, 0.8, 20);
+rimLight.position.set(-4, 2, -3);
+scene.add(rimLight);
+const fillLight = new THREE.PointLight(0x00BBFF, 0.4, 20);
+fillLight.position.set(3, -1, 3);
+scene.add(fillLight);
+
+let burgerGroup = new THREE.Group();
+scene.add(burgerGroup);
+
+function makeBun(colors, isTop, layers) {
+  const g = new THREE.Group();
+  if (isTop) {
+    // dome top bun
+    const geo = new THREE.SphereGeometry(1.3, 32, 16, 0, Math.PI*2, 0, Math.PI/2);
+    const mat = new THREE.MeshStandardMaterial({ color: colors.bun, roughness: 0.7, metalness: 0.05 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    g.add(mesh);
+    // sesame seeds
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const seedGeo = new THREE.SphereGeometry(0.07, 8, 8);
+      const seedMat = new THREE.MeshStandardMaterial({ color: colors.sesame, roughness: 0.5 });
+      const seed = new THREE.Mesh(seedGeo, seedMat);
+      const r = 0.7;
+      seed.position.set(Math.cos(angle)*r, 0.9 + Math.sin(angle*2)*0.15, Math.sin(angle)*r);
+      g.add(seed);
+    }
+    // flat bottom of bun
+    const baseGeo = new THREE.CylinderGeometry(1.3, 1.3, 0.15, 32);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0xC4731A, roughness: 0.8 });
+    const base = new THREE.Mesh(baseGeo, baseMat);
+    base.position.y = -0.07;
+    g.add(base);
+  } else {
+    // flat bottom bun
+    const geo = new THREE.CylinderGeometry(1.3, 1.25, 0.38, 32);
+    const mat = new THREE.MeshStandardMaterial({ color: colors.bun, roughness: 0.7, metalness: 0.05 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    g.add(mesh);
+  }
+  return g;
+}
+
+function makePatty(colors) {
+  const geo = new THREE.CylinderGeometry(1.25, 1.25, 0.28, 32);
+  const mat = new THREE.MeshStandardMaterial({ color: colors.patty, roughness: 0.95, metalness: 0.0 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  return mesh;
+}
+
+function makeCheese(colors) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-1.4, -1.4);
+  shape.lineTo(1.4, -1.4);
+  shape.lineTo(1.4, 1.4);
+  shape.lineTo(-1.4, 1.4);
+  shape.lineTo(-1.4, -1.4);
+  const geo = new THREE.ShapeGeometry(shape);
+  const mat = new THREE.MeshStandardMaterial({ color: colors.cheese, roughness: 0.6, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.scale.set(0.95, 0.95, 1);
+  return mesh;
+}
+
+function makeLettuce(colors) {
+  const geo = new THREE.TorusGeometry(1.1, 0.18, 8, 24);
+  const mat = new THREE.MeshStandardMaterial({ color: colors.lettuce, roughness: 0.9, metalness: 0.0 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = Math.PI / 2;
+  return mesh;
+}
+
+function makeTomato(colors) {
+  const geo = new THREE.CylinderGeometry(1.1, 1.1, 0.12, 32);
+  const mat = new THREE.MeshStandardMaterial({ color: colors.tomato, roughness: 0.7, metalness: 0.0 });
+  return new THREE.Mesh(geo, mat);
+}
+
+function rebuildBurger(idx) {
+  while (burgerGroup.children.length) burgerGroup.remove(burgerGroup.children[0]);
+  const colors = burgers[idx].colors;
+  let y = -1.5;
+
+  // bottom bun
+  const bottomBun = makeBun(colors, false, 1);
+  bottomBun.position.y = y;
+  burgerGroup.add(bottomBun);
+  y += 0.42;
+
+  // patty
+  const patty = makePatty(colors);
+  patty.position.y = y;
+  burgerGroup.add(patty);
+  y += 0.3;
+
+  // cheese
+  const cheese = makeCheese(colors);
+  cheese.position.y = y;
+  burgerGroup.add(cheese);
+  y += 0.08;
+
+  // lettuce
+  const lettuce = makeLettuce(colors);
+  lettuce.position.y = y;
+  burgerGroup.add(lettuce);
+  y += 0.22;
+
+  // tomato (fancy / vegas)
+  if (idx >= 1) {
+    const tomato = makeTomato(colors);
+    tomato.position.y = y;
+    burgerGroup.add(tomato);
+    y += 0.18;
+
+    // extra patty for vegas
+    if (idx === 2) {
+      const patty2 = makePatty(colors);
+      patty2.position.y = y;
+      burgerGroup.add(patty2);
+      y += 0.3;
+      const cheese2 = makeCheese(colors);
+      cheese2.position.y = y;
+      burgerGroup.add(cheese2);
+      y += 0.08;
+    }
+  }
+
+  // top bun
+  const topBun = makeBun(colors, true, 1);
+  topBun.position.y = y + 0.06;
+  burgerGroup.add(topBun);
+
+  // center the group
+  const center = (y + 0.06 + (-1.5)) / 2;
+  burgerGroup.position.y = -center;
+}
+
+rebuildBurger(0);
+
+// Mouse drag rotation
+let isDragging = false, prevX = 0, prevY = 0;
+let rotY = 0, rotX = 0, velY = 0.01;
+
+canvas.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; velY = 0; });
+window.addEventListener('mouseup', () => { isDragging = false; });
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - prevX;
+  const dy = e.clientY - prevY;
+  rotY += dx * 0.01;
+  rotX += dy * 0.008;
+  velY = dx * 0.01;
+  prevX = e.clientX; prevY = e.clientY;
+});
+
+// Touch support
+canvas.addEventListener('touchstart', e => { isDragging = true; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; velY = 0; }, { passive: true });
+window.addEventListener('touchend', () => isDragging = false);
+window.addEventListener('touchmove', e => {
+  if (!isDragging) return;
+  const dx = e.touches[0].clientX - prevX;
+  const dy = e.touches[0].clientY - prevY;
+  rotY += dx * 0.01;
+  rotX += dy * 0.008;
+  velY = dx * 0.01;
+  prevX = e.touches[0].clientX; prevY = e.touches[0].clientY;
+}, { passive: true });
+
+// Zoom
+canvas.addEventListener('wheel', e => {
+  camera.position.z = Math.max(3.5, Math.min(12, camera.position.z + e.deltaY * 0.01));
+}, { passive: true });
+
+// Animate
+function animate() {
+  requestAnimationFrame(animate);
+  if (!isDragging) {
+    rotY += velY;
+    velY *= 0.97;
+    if (Math.abs(velY) < 0.0015) velY = 0.008;
+  }
+  rotX = Math.max(-0.5, Math.min(0.5, rotX));
+  burgerGroup.rotation.y = rotY;
+  burgerGroup.rotation.x = rotX;
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
